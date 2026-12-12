@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; color: #111114; background: #F5F5F7; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #3366FF; outline-offset: 2px; border-radius: 6px; }
+.topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 20px; height: 60px; padding: 0 28px; background: rgba(245,245,247,.86); backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid #E8E8EC; }
+.topbar .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; font-size: 19px; letter-spacing: -.5px; }
+.topbar .brand small { font: 500 11px 'Inter'; color: #6E6E78; letter-spacing: 0; padding: 3px 8px; border-radius: 6px; background: #EAEAEE; }
+.topbar nav { margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #E9E9ED; }
+.topbar nav a { text-decoration: none; font-weight: 500; font-size: 13.5px; padding: 6px 14px; border-radius: 8px; color: #55555E; }
+.topbar nav a[aria-current="page"] { background: #fff; color: #111114; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 44px 28px 100px; }
+.eyebrow { font-size: 13px; font-weight: 600; color: #3366FF; }
+h1.page { font-size: clamp(36px, 4.6vw, 56px); font-weight: 700; letter-spacing: -2px; line-height: 1.02; margin: 8px 0 14px; }
+.lede { font-size: 18px; line-height: 1.55; color: #55555E; max-width: 640px; margin: 0; }
+.mark { display: block; flex: none; }
+@media (max-width: 760px) { .topbar { padding: 0 14px; } .topbar .brand small { display: none; } .topbar nav a { padding: 6px 9px; } .wrap { padding: 28px 16px 64px; } }

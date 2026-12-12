@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{brand} · All screens</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .grp { margin-top: 64px; }
+  .grp-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
+  .grp-h h2 { font-size: 30px; letter-spacing: -1px; margin: 0; }
+  .grp-h span { font-size: 14px; color: #8A8A93; }
+  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px 28px; }
+  .item { display: flex; flex-direction: column; gap: 14px; }
+  .frame { width: 320px; height: 672px; }
+  .frame .phone { transform: scale(.8377); transform-origin: top left; }
+  .cap h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.2px; display: flex; justify-content: space-between; align-items: center; }
+  .cap p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #55555E; max-width: 310px; }
+  .reset { font: 500 12px 'Inter'; border: 0; border-radius: 8px; padding: 5px 10px; background: #E9E9ED; cursor: pointer; }
+  .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13.5px; font-weight: 500; color: #33333A; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #1F9D63; box-shadow: 0 0 0 4px rgba(31,157,99,.15); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="js-logo" data-s="26"></span><span data-brand="word"></span><small>v1 mockup</small></a>
+  <nav><a href="index.html">Prototype</a><a href="screens.html" aria-current="page">All screens</a><a href="brand.html">Brand guide</a></nav>
+</header>
+<main class="wrap">
+  <div class="eyebrow">Every moment in v1</div>
+  <h1 class="page">All screens</h1>
+  <p class="lede">Every phone here is a working app. Tap, type, drag, resize, press Play. Each one keeps its own state.</p>
+  <div class="live"><i></i>All interactive · sound and speech are real</div>
+  <div id="groups"></div>
+</main>
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/more.js"></script>
+<script src="assets/moments.js"></script>
+<script>
+  const root = document.getElementById('groups'); const groups = {};
+  MOMENTS.forEach(m => (groups[m[0]] ||= []).push(m));
+  // build lazily so 40 phones don't all start at once
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target._app) { e.target._boot(); io.unobserve(e.target); } }), { rootMargin: '400px' });
+  Object.entries(groups).forEach(([g, list]) => {
+    const sec = document.createElement('section'); sec.className = 'grp';
+    sec.innerHTML = `<div class="grp-h"><h2>${g}</h2><span>${list.length}</span></div><div class="row"></div>`;
+    root.appendChild(sec);
+    list.forEach(([, title, note, init]) => {
+      const it = document.createElement('div'); it.className = 'item';
+      it.innerHTML = `<div class="frame"><div class="phone"><div class="screen"></div></div></div><div class="cap"><h3>${title}<button class="reset">Reset</button></h3><p>${note}</p></div>`;
+      sec.querySelector('.row').appendChild(it);
+      const frame = it.querySelector('.frame');
+      frame._boot = () => {
+        const old = frame.querySelector('.phone'); const ph = old.cloneNode(false); ph.innerHTML = '<div class="screen"></div>'; old.replaceWith(ph);
+        if (frame._app) frame._app.clear();
+        frame._app = new JodoApp(ph, JSON.parse(JSON.stringify(init)), {});
+      };
+      it.querySelector('.reset').onclick = () => frame._boot();
+      io.observe(frame);
+    });
+  });
+</script>
+</body>
+</html>

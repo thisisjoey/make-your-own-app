@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{brand} · Prototype</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .proto { display: grid; grid-template-columns: 230px 1fr 300px; gap: 28px; max-width: 1360px; margin: 0 auto; padding: 24px 28px 40px; align-items: start; }
+  .flow { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+  .flow h4 { font-size: 11.5px; font-weight: 600; color: #8A8A93; margin: 18px 10px 4px; text-transform: uppercase; letter-spacing: .6px; }
+  .flow h4:first-child { margin-top: 2px; }
+  .flow button { display: block; width: 100%; text-align: left; font: 500 13.5px 'Inter'; color: #33333A; background: none; border: 0; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+  .flow button:hover { background: #EAEAEE; }
+  .flow button.on { background: #111114; color: #fff; }
+  .stage { display: flex; justify-content: center; }
+  .scaler { transform-origin: top center; }
+  .panel { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 0 0 1px #E8E8EC; }
+  .card h3 { margin: 2px 0 6px; font-size: 19px; letter-spacing: -.4px; }
+  .card p { margin: 0; font-size: 14px; line-height: 1.55; color: #55555E; }
+  .cap { font-size: 11.5px; font-weight: 600; color: #8A8A93; text-transform: uppercase; letter-spacing: .6px; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ctl button { font: 500 13px 'Inter'; border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer; background: #F1F1F4; color: #111114; }
+  .ctl button.dark { background: #111114; color: #fff; }
+  .ctl button.on { background: #3366FF; color: #fff; }
+  ol.try { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; color: #33333A; }
+  ol.try li::marker { color: #3366FF; font-weight: 600; }
+  kbd { font: 500 11px 'JetBrains Mono'; padding: 1px 6px; border-radius: 5px; background: #F1F1F4; }
+  @media (max-width: 1100px) { .proto { grid-template-columns: 1fr; } .flow { display: none; } .panel { position: static; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="js-logo" data-s="26"></span><span data-brand="word"></span><small>v1 mockup</small></a>
+  <nav><a href="index.html" aria-current="page">Prototype</a><a href="screens.html">All screens</a><a href="brand.html">Brand guide</a></nav>
+</header>
+<main class="proto">
+  <aside class="flow" id="flow"></aside>
+  <section class="stage"><div class="scaler" id="scaler"><div class="phone" id="phone"><div class="screen"></div></div></div></section>
+  <aside class="panel">
+    <div class="card"><div class="cap" id="pg">First time</div><h3 id="pt">Splash</h3><p id="pn"></p></div>
+    <div class="card">
+      <div class="cap">Try it: make a card in 1 minute</div>
+      <ol class="try">
+        <li>Tap <b>Make a new app</b> → <b>Empty page</b></li>
+        <li>Tap <b>Add</b> → <b>Text</b>, type a name</li>
+        <li>Tap <b>Font</b>, <b>Colour</b>, <b>Animate</b></li>
+        <li>Drag it; pull the white dot to resize</li>
+        <li><b>Add</b> → <b>Button</b> → <b>On tap</b> → <b>Play sound</b></li>
+        <li>Press <b>▶ Play</b> and tap your button</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="cap">Controls</div>
+      <div class="ctl"><button class="dark" id="bShake">Shake phone</button><button id="bRestart">Start over</button></div>
+      <div class="ctl"><button data-k="lang:en">English</button><button data-k="lang:hi">हिंदी</button><button data-k="theme:light">Light</button><button data-k="theme:dark">Dark</button></div>
+      <p style="font-size:12px;color:#8A8A93;margin-top:10px"><kbd>S</kbd> shake · sound and speech are real, so turn your volume up</p>
+    </div>
+  </aside>
+</main>
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/more.js"></script>
+<script src="assets/moments.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const flow = $('flow'); let lastG = '';
+  flow.innerHTML = MOMENTS.map(([g, t], i) => (g !== lastG ? `<h4>${lastG = g}</h4>` : '') + `<button data-i="${i}">${t}</button>`).join('');
+  const info = (g, t, n, i) => { $('pg').textContent = g; $('pt').textContent = t; $('pn').textContent = n; flow.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); };
+  let app;
+  const boot = i => {
+    const ph = $('phone'); const fresh = ph.cloneNode(false); fresh.innerHTML = '<div class="screen"></div>'; ph.replaceWith(fresh);
+    if (app) app.clear();
+    const m = MOMENTS[i];
+    app = new JodoApp(fresh, m[3], { autoplay: true, mouse: true, onRender: sync });
+    info(m[0], m[1], m[2], i); sync();
+  };
+  function sync() { if (!app) return; document.querySelectorAll('[data-k]').forEach(b => { const [k, v] = b.dataset.k.split(':'); b.classList.toggle('on', app.S[k] === v); }); }
+  flow.onclick = e => { const b = e.target.closest('button'); if (b) boot(+b.dataset.i); };
+  $('bShake').onclick = () => app.trick('shake');
+  $('bRestart').onclick = () => boot(0);
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.k.split(':'); app.act(k, v); sync(); });
+  addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 's' || e.key === 'S') app.trick('shake'); });
+  function fit() { const s = Math.min(1.08, Math.max(.6, (innerHeight - 96) / 802)); $('scaler').style.transform = `scale(${s})`; $('scaler').parentElement.style.height = 802 * s + 'px'; }
+  addEventListener('resize', fit); fit();
+  const fromHash = () => boot(Math.max(0, MOMENTS.findIndex(m => m[1] === decodeURIComponent(location.hash.slice(1)))));
+  addEventListener('hashchange', fromHash); fromHash();
+</script>
+</body>
+</html>
